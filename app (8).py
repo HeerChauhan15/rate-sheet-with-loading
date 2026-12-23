@@ -74,7 +74,7 @@ if path is None:
     st.error(f"No rate file found for {loan} ({cover}) in the repository.")
 else:
     gross = basis.startswith("Gross")
-    name = f"{loan}_{cover}_{loader:g}pct_{'Gross' if gross else 'Net'}.xlsx"
+    name = f"{loan}_{cover}_{'Gross' if gross else 'Net'}.xlsx"
     st.download_button(
         "Download rate sheet", build_sheet(path, loader, gross),
         file_name=name.replace(" ", "_"),
