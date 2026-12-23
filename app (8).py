@@ -1,12 +1,12 @@
-"""GCL rate sheet generator. Run: streamlit run app.py
-Put the 14 .xlsx files in a 'rates' folder next to this file."""
+"""Rate sheet calculator. Run: streamlit run app.py
+Keep the 14 .xlsx files next to this file or in any folder below it."""
 from io import BytesIO
 from pathlib import Path
 
 import streamlit as st
 from openpyxl import load_workbook
 
-RATES_DIR = Path(__file__).parent / "rates"
+APP_DIR = Path(__file__).parent
 HEADER_ROWS = 1  # rows at the top holding tenure labels
 LABEL_COLS = 1   # columns on the left holding age labels
 GST = 0.18
@@ -27,7 +27,7 @@ def find_file(prefix, cover):
     if prefix == "VL" and cover == "Level":
         cover = "Flat"
     wanted = f"{prefix}-{cover}".replace(" ", "").lower()
-    for path in RATES_DIR.glob("*.xlsx"):
+    for path in APP_DIR.rglob("*.xlsx"):
         if path.stem.replace(" ", "").lower() == wanted:
             return path
     return None
@@ -50,8 +50,8 @@ def build_sheet(path, loader, gross):
     return out.getvalue()
 
 
-st.set_page_config(page_title="GCL Client Calculator", page_icon="💰", layout="wide")
-st.title("💰 GCL Client Calculator")
+st.set_page_config(page_title="Rate Sheet Calculator", page_icon="💰", layout="wide")
+st.title("💰 Rate Sheet Calculator")
 st.write("Select plan details below")
 
 left, right = st.columns(2)
@@ -71,7 +71,7 @@ basis = col2.radio(
 
 path = find_file(LOANS[loan], cover)
 if path is None:
-    st.error(f"No rate file found for {loan} ({cover}) in the 'rates' folder.")
+    st.error(f"No rate file found for {loan} ({cover}) in the repository.")
 else:
     gross = basis.startswith("Gross")
     name = f"{loan}_{cover}_{loader:g}pct_{'Gross' if gross else 'Net'}.xlsx"
